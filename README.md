@@ -21,12 +21,16 @@ CPU-версия PPO использует процессы MuJoCo. Обучен�
 ```bash
 sudo apt-get update
 sudo apt-get install -y python3.12-venv python3.12-dev libosmesa6 libgl1 libglfw3 ffmpeg build-essential linux-libc-dev
+
 python3.12 -m venv .venv
 source .venv/bin/activate
+
 pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements-lock.txt
+
 export MUJOCO_GL=osmesa
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 LP_NUM_THREADS=2
+
 python -m pytest -q
 python -m physical_ai.scene_tools --robot ur5e --task cup_plate --snapshot runs/scene.png
 ```
