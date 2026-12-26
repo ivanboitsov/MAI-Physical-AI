@@ -88,9 +88,10 @@ def test_distractor_transfer_preserves_initial_action_function():
         features_extractor_class=ManipulationFeatures,
         features_extractor_kwargs={"proprio_dim": 16},
     )
-    with ManipulationEnv() as base, ManipulationEnv(
-        task="cup_distractor"
-    ) as distractor:
+    with (
+        ManipulationEnv() as base,
+        ManipulationEnv(task="cup_distractor") as distractor,
+    ):
         source = PPO(BoundedPolicy, base, policy_kwargs=kwargs, n_steps=8, batch_size=8)
         target = PPO(
             BoundedPolicy, distractor, policy_kwargs=kwargs, n_steps=8, batch_size=8
