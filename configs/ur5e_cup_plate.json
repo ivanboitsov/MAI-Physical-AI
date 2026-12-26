@@ -1,0 +1,17 @@
+{
+  "train": {
+    "table": {"geom": {"table_top": {"rgba": [0.55, 0.52, 0.48, 1]}}},
+    "light": {"light": {"key_light": {"diffuse": [0.75, 0.75, 0.75]}}},
+    "camera": {"camera": {"overview": {"fovy": [50]}}}
+  },
+  "validation": {
+    "table": {"geom": {"table_top": {"rgba": [0.50, 0.55, 0.60, 1]}}},
+    "light": {"light": {"key_light": {"diffuse": [0.70, 0.70, 0.70]}}},
+    "camera": {"camera": {"overview": {"fovy": [51]}}}
+  },
+  "held_out": {
+    "table": {"geom": {"table_top": {"rgba": [0.48, 0.52, 0.56, 1]}}},
+    "light": {"light": {"key_light": {"diffuse": [0.65, 0.65, 0.65]}}},
+    "camera": {"camera": {"overview": {"fovy": [52]}}}
+  }
+}
