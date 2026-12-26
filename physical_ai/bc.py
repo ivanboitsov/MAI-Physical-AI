@@ -10,6 +10,46 @@ from torch import nn
 from torch.utils.data import DataLoader, Sampler
 from torch.utils.tensorboard import SummaryWriter
 from physical_ai.data import EpisodeDataset, check_disjoint
+from bisect import bisect_right
+
+
+class EpisodeSubset:
+    """Map contiguous frame indices to a reproducible subset of whole episodes."""
+
+    def __init__(self, source, count, seed):
+        if not 1 <= count <= len(source.metadata):
+            raise ValueError("Invalid number of training episodes")
+
+        self.source = source
+        self.proprio_dim = source.proprio_dim
+
+        self.indices = sorted(
+            random.Random(seed).sample(range(len(source.metadata)), count)
+        )
+        self.metadata = [source.metadata[i] for i in self.indices]
+
+        self.offsets = [0]
+        for i in self.indices:
+            length = source.offsets[i + 1] - source.offsets[i]
+            self.offsets.append(self.offsets[-1] + length)
+
+    def __len__(self):
+        return self.offsets[-1]
+
+    def __getitem__(self, index):
+        if not 0 <= index < len(self):
+            raise IndexError(index)
+
+        episode = bisect_right(self.offsets, index) - 1
+        start = self.source.offsets[self.indices[episode]]
+        return self.source[start + index - self.offsets[episode]]
+
+    def iter_proprio(self):
+        selected = set(self.indices)
+
+        for i, values in enumerate(self.source.iter_proprio()):
+            if i in selected:
+                yield values
 
 
 class EpisodeBatchSampler(Sampler):
@@ -112,6 +152,7 @@ def train(
     seed=0,
     device="cpu",
     image_augmentation=False,
+    train_episodes=None,
 ):
     if epochs < 1:
         raise ValueError("epochs must be positive")
@@ -121,6 +162,10 @@ def train(
     random.seed(seed)
     training, validation = EpisodeDataset(train_dir), EpisodeDataset(val_dir)
     check_disjoint(training, validation)
+
+    if train_episodes is not None:
+        training = EpisodeSubset(training, train_episodes, seed)
+
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     if (out / "last.pt").exists():
@@ -238,6 +283,7 @@ def main():
     for key in ["train-dir", "val-dir", "out"]:
         p.add_argument("--" + key, required=True)
     p.add_argument("--epochs", type=int, default=30)
+    p.add_argument("--train-episodes", type=int)
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--lr", type=float, default=3e-4)
     p.add_argument("--seed", type=int, default=0)
